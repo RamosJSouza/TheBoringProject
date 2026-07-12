@@ -82,12 +82,9 @@ describe('TranslationPipelineService', () => {
     await service.run('app-1', 'org-1');
 
     expect(handoffArg).toEqual({ tableNames: ['orders'], columnMap: { orders: ['id'] } });
-    expect(persistenceSpy.saveArtifacts).toHaveBeenCalledWith(
-      'app-1',
-      'org-1',
-      schemaOut,
-      { functions: [expect.objectContaining({ ruleId: 'Sheet1!A1' })] },
-    );
+    expect(persistenceSpy.saveArtifacts).toHaveBeenCalledWith('app-1', 'org-1', schemaOut, {
+      functions: [expect.objectContaining({ ruleId: 'Sheet1!A1' })],
+    });
     const saved = (persistenceSpy.saveArtifacts.mock.calls[0] as unknown[])[3] as {
       functions: unknown[];
     };

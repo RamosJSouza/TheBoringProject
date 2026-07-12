@@ -18,9 +18,7 @@ export class CodeValidatorAgent {
       systemPrompt: CODE_VALIDATOR_SYSTEM_PROMPT,
       userPrompt,
     });
-    this.logger.log(
-      `Code Validator agent finished (status: ${result.object.status}, issues: ${result.object.issues.length})`,
-    );
+    this.logger.log(`Code Validator agent finished (status: ${result.object.status}, issues: ${result.object.issues.length})`);
     return result.object;
   }
 }

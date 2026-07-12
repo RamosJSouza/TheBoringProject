@@ -35,11 +35,7 @@ export class TranslationPipelineService {
       const generatedSchema: DataArchitectOutput = await this.dataArchitect.run(ast.dataModel);
       const schemaHandoff = toSchemaHandoff(generatedSchema.tables);
 
-      let translatorOutput: LogicTranslatorOutput = await this.logicTranslator.run(
-        ast.businessLogic,
-        undefined,
-        schemaHandoff,
-      );
+      let translatorOutput: LogicTranslatorOutput = await this.logicTranslator.run(ast.businessLogic, undefined, schemaHandoff);
 
       let validation: CodeValidatorOutput = await this.codeValidator.run(translatorOutput);
       let attempt = 0;
@@ -58,9 +54,7 @@ export class TranslationPipelineService {
       }
 
       if (validation.status !== 'approved') {
-        throw new Error(
-          `Translation rejected after ${attempt} repair attempts (${validation.issues.length} issues)`,
-        );
+        throw new Error(`Translation rejected after ${attempt} repair attempts (${validation.issues.length} issues)`);
       }
 
       translatorOutput = this.filterApproved(translatorOutput, validation);
@@ -91,25 +85,17 @@ export class TranslationPipelineService {
       .filter((i) => i.severity === 'error')
       .map(
         (i) =>
-          `ruleId=${i.ruleId} severity=${i.severity} category=${i.category} message=${i.message}${
-            i.suggestedFix ? ` fix=${i.suggestedFix}` : ''
-          }`,
+          `ruleId=${i.ruleId} severity=${i.severity} category=${i.category} message=${i.message}${i.suggestedFix ? ` fix=${i.suggestedFix}` : ''}`,
       )
       .join('\n');
   }
 
-  private filterApproved(
-    output: LogicTranslatorOutput,
-    validation: CodeValidatorOutput,
-  ): LogicTranslatorOutput {
+  private filterApproved(output: LogicTranslatorOutput, validation: CodeValidatorOutput): LogicTranslatorOutput {
     const approved = new Set(validation.approvedFunctions);
     return { functions: output.functions.filter((fn) => approved.has(fn.ruleId)) };
   }
 
-  private mergeTranslatorOutputs(
-    previous: LogicTranslatorOutput,
-    repaired: LogicTranslatorOutput,
-  ): LogicTranslatorOutput {
+  private mergeTranslatorOutputs(previous: LogicTranslatorOutput, repaired: LogicTranslatorOutput): LogicTranslatorOutput {
     const byId = new Map(previous.functions.map((fn) => [fn.ruleId, fn]));
     for (const fn of repaired.functions) byId.set(fn.ruleId, fn);
     return { functions: [...byId.values()] };

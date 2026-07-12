@@ -35,7 +35,12 @@ describe('CodeValidatorAgent', () => {
     const llm = {
       async generateObject({ userPrompt }) {
         captured = userPrompt;
-        return { object: { status: 'approved' as const, issues: [], approvedFunctions: ['Sheet1!A1'] }, totalTokens: 1, promptTokens: 1, completionTokens: 0 };
+        return {
+          object: { status: 'approved' as const, issues: [], approvedFunctions: ['Sheet1!A1'] },
+          totalTokens: 1,
+          promptTokens: 1,
+          completionTokens: 0,
+        };
       },
     } as ILlmClient;
     const agent = new CodeValidatorAgent(llm);

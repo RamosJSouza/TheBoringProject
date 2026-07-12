@@ -28,9 +28,7 @@ export class LogicTranslatorAgent {
       return { functions: [] };
     }
 
-    this.logger.log(
-      `Logic Translator agent started (${formulasToTranslate.length} formulas${repairContext ? ', repair mode' : ''})`,
-    );
+    this.logger.log(`Logic Translator agent started (${formulasToTranslate.length} formulas${repairContext ? ', repair mode' : ''})`);
 
     const handoffJson = schemaHandoff ? JSON.stringify(schemaHandoff) : undefined;
     const merged: LogicTranslatorOutput = { functions: [] };

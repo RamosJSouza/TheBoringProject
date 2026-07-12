@@ -28,11 +28,7 @@ SECURITY
 - NEVER reference process, process.env, fs, child_process, net, http, os, vm, Buffer, Worker, Deno, Bun, window, globalThis.
 - NEVER use dynamic property access to reach globals (e.g. globalThis['pro'+'cess']).`;
 
-export function buildLogicTranslatorUserPrompt(
-  formulasJson: string,
-  repairContext?: string,
-  schemaHandoffJson?: string,
-): string {
+export function buildLogicTranslatorUserPrompt(formulasJson: string, repairContext?: string, schemaHandoffJson?: string): string {
   let base = `Translate the following formulas (already topologically ordered) into pure TypeScript functions. Formulas (JSON):\n\n${formulasJson}`;
   if (schemaHandoffJson) {
     base += `\n\nTarget data schema handoff (use for Ctx field names only):\n\n${schemaHandoffJson}`;

@@ -79,11 +79,10 @@ describe('LogicTranslatorAgent', () => {
       },
     } as ILlmClient;
     const agent = new LogicTranslatorAgent(llm);
-    await agent.run(
-      { formulas: [{ cell: 'Sheet1!A1', rawExpression: '1', dependencies: [] }] },
-      undefined,
-      { tableNames: ['orders'], columnMap: { orders: ['id', 'total'] } },
-    );
+    await agent.run({ formulas: [{ cell: 'Sheet1!A1', rawExpression: '1', dependencies: [] }] }, undefined, {
+      tableNames: ['orders'],
+      columnMap: { orders: ['id', 'total'] },
+    });
     expect(captured).toContain('Target data schema handoff');
     expect(captured).toContain('orders');
   });

@@ -1,9 +1,6 @@
 import type { ApplicationSchema } from '@/database/schema/application-schema.types';
 
-export function slimDataModel(
-  dataModel: ApplicationSchema['dataModel'],
-  maxSampleRows: number,
-): ApplicationSchema['dataModel'] {
+export function slimDataModel(dataModel: ApplicationSchema['dataModel'], maxSampleRows: number): ApplicationSchema['dataModel'] {
   return {
     inferredTables: dataModel.inferredTables.map((t) => ({
       tableName: t.tableName,

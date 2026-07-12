@@ -11,7 +11,14 @@ describe('DataArchitectAgent', () => {
           sourceSheet: 'Orders',
           columns: [
             { name: 'id', tsType: 'uuid' as const, isPrimaryKey: true, isNullable: false, isIndexed: true },
-            { name: 'customer_id', tsType: 'uuid' as const, isPrimaryKey: false, isNullable: false, isIndexed: true, foreignKey: { referencesTable: 'customers', referencesColumn: 'id' } },
+            {
+              name: 'customer_id',
+              tsType: 'uuid' as const,
+              isPrimaryKey: false,
+              isNullable: false,
+              isIndexed: true,
+              foreignKey: { referencesTable: 'customers', referencesColumn: 'id' },
+            },
           ],
           indexes: [{ name: 'orders_pk', columns: ['id'], unique: true }],
         },
