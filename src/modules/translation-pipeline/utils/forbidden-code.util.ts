@@ -1,7 +1,7 @@
 import type { LogicTranslatorOutput } from '../types/agent-output.types';
 
 export const FORBIDDEN_CODE =
-  /\b(eval|Function|require|import\s*\(|process(?:\.|\[)|child_process|fs\.|vm\.|globalThis|Deno|Bun|Worker)\b/;
+  /\b(eval|Function|require|process(?:\.|\[)|child_process|fs\.|vm\.|globalThis|Deno|Bun|Worker)\b|import\s*\(/;
 
 export function assertSafeGeneratedCode(output: LogicTranslatorOutput): void {
   for (const fn of output.functions) {
