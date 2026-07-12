@@ -69,4 +69,34 @@ describe('LogicTranslatorAgent', () => {
     expect(captured).toContain('Sheet1!B2');
     expect(captured).not.toContain('"cell": "Sheet1!A1"');
   });
+
+  it('includes schema handoff JSON in the user prompt when provided', async () => {
+    let captured: string | undefined;
+    const llm = {
+      async generateObject({ userPrompt }) {
+        captured = userPrompt;
+        return { object: fixedOutput, totalTokens: 1, promptTokens: 1, completionTokens: 0 };
+      },
+    } as ILlmClient;
+    const agent = new LogicTranslatorAgent(llm);
+    await agent.run(
+      { formulas: [{ cell: 'Sheet1!A1', rawExpression: '1', dependencies: [] }] },
+      undefined,
+      { tableNames: ['orders'], columnMap: { orders: ['id', 'total'] } },
+    );
+    expect(captured).toContain('Target data schema handoff');
+    expect(captured).toContain('orders');
+  });
+
+  it('returns empty functions when repair filter matches nothing', async () => {
+    const llm = {
+      async generateObject() {
+        throw new Error('LLM must not be called');
+      },
+    } as ILlmClient;
+    const agent = new LogicTranslatorAgent(llm);
+    await expect(agent.run({ formulas: [{ cell: 'Sheet1!A1', rawExpression: '1', dependencies: [] }] }, 'ruleId=Missing!Z9')).resolves.toEqual({
+      functions: [],
+    });
+  });
 });

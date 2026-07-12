@@ -3,6 +3,8 @@ import type { ApplicationSchema } from '@/database/schema/application-schema.typ
 import { LLM_CLIENT, ILlmClient } from '../ports/llm-client.port';
 import { dataArchitectOutputSchema, DataArchitectOutput } from '../schemas/data-architect.schema';
 import { DATA_ARCHITECT_SYSTEM_PROMPT, buildDataArchitectUserPrompt } from '../prompts/data-architect.prompt';
+import { slimDataModel } from '../utils/slim-data-model.util';
+import { TRANSLATION_MAX_SAMPLE_ROWS } from '../translation-pipeline.constants';
 
 @Injectable()
 export class DataArchitectAgent {
@@ -12,7 +14,8 @@ export class DataArchitectAgent {
 
   async run(dataModel: ApplicationSchema['dataModel']): Promise<DataArchitectOutput> {
     this.logger.log('Data Architect agent started');
-    const userPrompt = buildDataArchitectUserPrompt(JSON.stringify(dataModel));
+    const slim = slimDataModel(dataModel, TRANSLATION_MAX_SAMPLE_ROWS);
+    const userPrompt = buildDataArchitectUserPrompt(JSON.stringify(slim));
     const result = await this.llm.generateObject({
       schema: dataArchitectOutputSchema,
       systemPrompt: DATA_ARCHITECT_SYSTEM_PROMPT,
