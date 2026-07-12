@@ -20,6 +20,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { WebhookEndpointsModule } from './webhooks/webhook-endpoints.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { ParserQueueModule } from './modules/parser/parser-queue.module';
+import { TranslationPipelineQueueModule } from './modules/translation-pipeline/translation-pipeline-queue.module';
 import configuration from './config';
 import { validationSchema } from './config/validation.schema';
 
@@ -65,6 +67,8 @@ const redisEnabled = process.env.DISABLE_REDIS !== 'true';
             inject: [ConfigService],
           }),
           WebhooksModule,
+          ParserQueueModule,
+          TranslationPipelineQueueModule,
         ]
       : [WebhookEndpointsModule]),
     TenantModule,
