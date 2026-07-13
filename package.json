@@ -107,7 +107,7 @@
     "@nestjs/terminus": "^11.0.0",
     "@nestjs/throttler": "^6.5.0",
     "argon2": "^0.44.0",
-    "axios": "^1.13.6",
+    "axios": "^1.18.1",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.71.0",
     "cache-manager": "^7.2.8",
