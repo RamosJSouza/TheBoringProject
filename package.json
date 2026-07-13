@@ -119,7 +119,7 @@
     "express-rate-limit": "^8.2.1",
     "helmet": "^8.1.0",
     "ioredis": "^5.10.0",
-    "joi": "^18.0.2",
+    "joi": "^18.2.3",
     "nestjs-pino": "^4.5.0",
     "nodemailer": "^9.0.3",
     "passport": "0.7.0",
