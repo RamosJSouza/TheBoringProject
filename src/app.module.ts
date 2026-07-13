@@ -21,7 +21,9 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { WebhookEndpointsModule } from './webhooks/webhook-endpoints.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { ParserQueueModule } from './modules/parser/parser-queue.module';
+import { ParserModule } from './modules/parser/parser.module';
 import { TranslationPipelineQueueModule } from './modules/translation-pipeline/translation-pipeline-queue.module';
+import { ExecutionModule } from './modules/execution/execution.module';
 import configuration from './config';
 import { validationSchema } from './config/validation.schema';
 
@@ -70,7 +72,7 @@ const redisEnabled = process.env.DISABLE_REDIS !== 'true';
           ParserQueueModule,
           TranslationPipelineQueueModule,
         ]
-      : [WebhookEndpointsModule]),
+      : [ParserModule, WebhookEndpointsModule]),
     TenantModule,
     RbacModule,
     OrganizationsModule,
@@ -80,6 +82,7 @@ const redisEnabled = process.env.DISABLE_REDIS !== 'true';
     SecurityModule,
     AuthModule,
     UsersModule,
+    ExecutionModule,
   ],
   controllers: [AppController],
   providers: [

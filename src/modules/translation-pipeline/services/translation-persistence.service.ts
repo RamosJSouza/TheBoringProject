@@ -60,4 +60,23 @@ export class TranslationPersistenceService {
         .where(and(eq(workspaceApps.id, workspaceAppId), eq(workspaceApps.organizationId, organizationId)));
     });
   }
+
+  loadGeneratedFunctions(workspaceAppId: string, organizationId: string): Promise<LogicTranslatorOutput> {
+    return this.tenantDb.withTenant(organizationId, async (tx) => {
+      const [app] = await tx
+        .select({
+          generatedFunctions: workspaceApps.generatedFunctions,
+          translationStatus: workspaceApps.translationStatus,
+        })
+        .from(workspaceApps)
+        .where(and(eq(workspaceApps.id, workspaceAppId), eq(workspaceApps.organizationId, organizationId)))
+        .limit(1);
+      if (!app) throw new NotFoundException('Workspace app not found');
+      if (!app.generatedFunctions) throw new Error('Workspace app has no generated functions');
+      if (app.translationStatus !== 'translated') {
+        throw new Error(`Workspace app translation not ready (status=${app.translationStatus})`);
+      }
+      return app.generatedFunctions;
+    });
+  }
 }

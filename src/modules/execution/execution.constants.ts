@@ -1,0 +1,6 @@
+export const EXECUTION_PACKAGE = 'EXECUTION_PACKAGE';
+export const EXECUTION_CLIENT_CONFIG = 'EXECUTION_CLIENT_CONFIG';
+export const RUNTIME_VERSION = '1';
+export const MAX_TIMEOUT_MS = 1000;
+export const MAX_MEMORY_MB = 64;
+export const MAX_PAYLOAD_BYTES = 256 * 1024;

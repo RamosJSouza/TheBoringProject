@@ -15,6 +15,24 @@ interface DeliverJobData {
   event: string;
   data: Record<string, unknown>;
   timestamp: string;
+  correlationId?: string;
+}
+
+function truncateBody(value: unknown, max = 500): string {
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+function failureDetails(err: unknown): { statusCode?: number; responseBody: string; message: string } {
+  if (axios.isAxiosError(err)) {
+    return {
+      statusCode: err.response?.status,
+      responseBody: truncateBody(err.response?.data ?? err.message),
+      message: err.message,
+    };
+  }
+  const message = err instanceof Error ? err.message : 'Unknown error';
+  return { responseBody: truncateBody(message), message };
 }
 
 @Processor(WEBHOOK_QUEUE)
@@ -28,12 +46,10 @@ export class WebhookProcessor extends WorkerHost {
   async process(job: Job<DeliverJobData>): Promise<void> {
     if (job.name !== WEBHOOK_DELIVER_JOB) return;
 
-    const { deliveryId, endpointUrl, secret, event, data, timestamp } = job.data;
+    const { deliveryId, endpointUrl, secret, event, data, timestamp, correlationId } = job.data;
     const body = JSON.stringify(data);
     const signature = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
-
-    let statusCode: number | undefined;
-    let responseBody: string | undefined;
+    const attempts = job.attemptsMade + 1;
 
     try {
       const response = await axios.post(endpointUrl, data, {
@@ -42,37 +58,36 @@ export class WebhookProcessor extends WorkerHost {
           'X-Webhook-Event': event,
           'X-Webhook-Signature': `sha256=${signature}`,
           'X-Webhook-Timestamp': timestamp,
+          ...(correlationId ? { 'X-Correlation-Id': correlationId } : {}),
         },
         timeout: 10_000,
       });
 
-      statusCode = response.status;
-      responseBody =
-        typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
-
-      await this.dbService.db
-        .update(webhookDeliveries)
-        .set({
-          status: 'delivered',
-          statusCode,
-          responseBody,
-          deliveredAt: new Date(),
-          attempts: job.attemptsMade + 1,
-        })
-        .where(eq(webhookDeliveries.id, deliveryId));
-    } catch (err: any) {
-      statusCode = err?.response?.status;
-      responseBody = err?.response?.data
-        ? JSON.stringify(err.response.data)
-        : (err?.message ?? 'Unknown error');
-
-      await this.dbService.db
-        .update(webhookDeliveries)
-        .set({ status: 'failed', statusCode, responseBody, attempts: job.attemptsMade + 1 })
-        .where(eq(webhookDeliveries.id, deliveryId));
-
-      this.logger.warn(`Webhook delivery ${deliveryId} failed: ${err?.message}`);
+      await this.updateDelivery(deliveryId, {
+        status: 'delivered',
+        statusCode: response.status,
+        responseBody: truncateBody(response.data),
+        deliveredAt: new Date(),
+        attempts,
+      });
+    } catch (err: unknown) {
+      const { statusCode, responseBody, message } = failureDetails(err);
+      await this.updateDelivery(deliveryId, { status: 'failed', statusCode, responseBody, attempts });
+      this.logger.warn(`Webhook delivery ${deliveryId} failed: ${message}`);
       throw err;
     }
+  }
+
+  private async updateDelivery(
+    deliveryId: string,
+    values: {
+      status: 'delivered' | 'failed';
+      statusCode?: number;
+      responseBody: string;
+      attempts: number;
+      deliveredAt?: Date;
+    },
+  ): Promise<void> {
+    await this.dbService.db.update(webhookDeliveries).set(values).where(eq(webhookDeliveries.id, deliveryId));
   }
 }

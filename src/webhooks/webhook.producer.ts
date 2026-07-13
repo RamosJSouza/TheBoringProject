@@ -21,17 +21,16 @@ export class WebhookProducer {
     const endpoints = await this.dbService.db
       .select()
       .from(webhookEndpoints)
-      .where(
-        and(
-          eq(webhookEndpoints.organizationId, payload.organizationId),
-          eq(webhookEndpoints.isActive, true),
-        ),
-      );
+      .where(and(eq(webhookEndpoints.organizationId, payload.organizationId), eq(webhookEndpoints.isActive, true)));
 
     for (const endpoint of endpoints) {
-      if (!endpoint.events.includes(payload.event) && !endpoint.events.includes('*')) {
-        continue;
-      }
+      const acceptsEvent = endpoint.events.includes(payload.event) || endpoint.events.includes('*');
+      if (!acceptsEvent) continue;
+
+      const deliveryData: Record<string, unknown> = {
+        ...payload.data,
+        ...(payload.correlationId ? { correlationId: payload.correlationId } : {}),
+      };
 
       const [delivery] = await this.dbService.db
         .insert(webhookDeliveries)
@@ -39,7 +38,7 @@ export class WebhookProducer {
           endpointId: endpoint.id,
           organizationId: payload.organizationId,
           event: payload.event,
-          payload: JSON.stringify(payload.data),
+          payload: JSON.stringify(deliveryData),
           status: 'pending',
         })
         .returning();
@@ -49,8 +48,9 @@ export class WebhookProducer {
         endpointUrl: endpoint.url,
         secret: endpoint.secret,
         event: payload.event,
-        data: payload.data,
+        data: deliveryData,
         timestamp: payload.timestamp,
+        correlationId: payload.correlationId,
       });
     }
   }

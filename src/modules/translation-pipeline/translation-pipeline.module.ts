@@ -7,6 +7,7 @@ import { DataArchitectAgent } from './agents/data-architect.agent';
 import { LogicTranslatorAgent } from './agents/logic-translator.agent';
 import { CodeValidatorAgent } from './agents/code-validator.agent';
 import { TranslationPersistenceService } from './services/translation-persistence.service';
+import { GeneratedCodeTypecheckService } from './services/generated-code-typecheck.service';
 import { TranslationPipelineService } from './services/translation-pipeline.service';
 
 @Module({
@@ -16,6 +17,7 @@ import { TranslationPipelineService } from './services/translation-pipeline.serv
     LogicTranslatorAgent,
     CodeValidatorAgent,
     TranslationPersistenceService,
+    GeneratedCodeTypecheckService,
     {
       provide: TranslationPipelineService,
       useFactory: (
@@ -23,13 +25,22 @@ import { TranslationPipelineService } from './services/translation-pipeline.serv
         translator: LogicTranslatorAgent,
         validator: CodeValidatorAgent,
         persistence: TranslationPersistenceService,
+        typecheck: GeneratedCodeTypecheckService,
         emitter: EventEmitter2,
         config: ConfigService,
       ) =>
-        new TranslationPipelineService(architect, translator, validator, persistence, emitter, {
+        new TranslationPipelineService(architect, translator, validator, persistence, typecheck, emitter, {
           maxRepairAttempts: config.get<number>('translation.maxRepairAttempts') ?? 3,
         }),
-      inject: [DataArchitectAgent, LogicTranslatorAgent, CodeValidatorAgent, TranslationPersistenceService, EventEmitter2, ConfigService],
+      inject: [
+        DataArchitectAgent,
+        LogicTranslatorAgent,
+        CodeValidatorAgent,
+        TranslationPersistenceService,
+        GeneratedCodeTypecheckService,
+        EventEmitter2,
+        ConfigService,
+      ],
     },
   ],
   exports: [TranslationPipelineService, TranslationPersistenceService],

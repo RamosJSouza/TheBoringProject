@@ -16,7 +16,7 @@ export class ParserSchemaReadyListener {
       await this.producer.enqueueTranslateJob({
         workspaceAppId: payload.data.workspaceAppId,
         organizationId: payload.organizationId,
-        correlationId: undefined,
+        correlationId: payload.correlationId,
       });
     } catch (err) {
       this.logger.error(`Failed to enqueue translation job for ${payload.data.workspaceAppId}: ${(err as Error).message}`);

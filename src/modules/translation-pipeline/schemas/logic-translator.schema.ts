@@ -29,3 +29,4 @@ export const logicTranslatorOutputSchema = z.object({
 });
 
 export type LogicTranslatorOutput = z.infer<typeof logicTranslatorOutputSchema>;
+export type LogicTranslatorFunction = LogicTranslatorOutput['functions'][number];

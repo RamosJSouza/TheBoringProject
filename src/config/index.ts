@@ -32,6 +32,31 @@ interface iConfig {
     passwordChangeGracePeriodHours: number;
     forgotPasswordMinResponseMs: number;
   };
+  aws: {
+    region: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    s3ParserBucket: string;
+  };
+  parser: {
+    maxFileSizeMb: number;
+  };
+  ai: {
+    provider: 'anthropic' | 'openai';
+    model: string;
+    apiKey: string;
+    baseURL: string | undefined;
+    temperature: number;
+    maxTokens: number;
+  };
+  translation: {
+    maxRepairAttempts: number;
+  };
+  execution: {
+    computeNodeUrl: string;
+    timeoutMs: number;
+    memoryMb: number;
+  };
 }
 
 export default (): Partial<iConfig> => ({
@@ -67,5 +92,30 @@ export default (): Partial<iConfig> => ({
   security: {
     passwordChangeGracePeriodHours: parseInt(process.env.PASSWORD_CHANGE_GRACE_PERIOD_HOURS || '24', 10),
     forgotPasswordMinResponseMs: parseInt(process.env.FORGOT_PASSWORD_MIN_RESPONSE_MS || '250', 10),
+  },
+  aws: {
+    region: process.env.AWS_REGION || '',
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+    s3ParserBucket: process.env.S3_PARSER_BUCKET || '',
+  },
+  parser: {
+    maxFileSizeMb: parseInt(process.env.PARSER_MAX_FILE_SIZE_MB || '50', 10),
+  },
+  ai: {
+    provider: (process.env.AI_PROVIDER as 'anthropic' | 'openai') || 'anthropic',
+    model: process.env.AI_MODEL || 'claude-3-5-sonnet-20241022',
+    apiKey: process.env.AI_API_KEY || '',
+    baseURL: process.env.AI_BASE_URL || undefined,
+    temperature: parseFloat(process.env.AI_TEMPERATURE ?? '0'),
+    maxTokens: parseInt(process.env.AI_MAX_TOKENS ?? '8192', 10),
+  },
+  translation: {
+    maxRepairAttempts: parseInt(process.env.TRANSLATION_MAX_REPAIR_ATTEMPTS ?? '3', 10),
+  },
+  execution: {
+    computeNodeUrl: process.env.COMPUTE_NODE_URL || '127.0.0.1:50051',
+    timeoutMs: parseInt(process.env.EXECUTION_TIMEOUT_MS || '100', 10),
+    memoryMb: parseInt(process.env.EXECUTION_MEMORY_MB || '8', 10),
   },
 });

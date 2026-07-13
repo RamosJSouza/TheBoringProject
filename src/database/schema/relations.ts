@@ -9,6 +9,7 @@ import { organizations } from './organizations.schema';
 import { auditLogs } from './audit-logs.schema';
 import { webhookEndpoints } from './webhook-endpoints.schema';
 import { webhookDeliveries } from './webhook-deliveries.schema';
+import { workspaceApps } from './workspace-apps.schema';
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   role: one(roles, { fields: [users.roleId], references: [roles.id] }),
@@ -69,4 +70,12 @@ export const webhookDeliveriesRelations = relations(webhookDeliveries, ({ one })
     fields: [webhookDeliveries.endpointId],
     references: [webhookEndpoints.id],
   }),
+}));
+
+export const workspaceAppsRelations = relations(workspaceApps, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [workspaceApps.organizationId],
+    references: [organizations.id],
+  }),
+  createdBy: one(users, { fields: [workspaceApps.createdById], references: [users.id] }),
 }));

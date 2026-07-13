@@ -5,6 +5,5 @@ import { WebhookEndpointsService } from './webhook-endpoints.service';
 @Module({
   controllers: [WebhookEndpointsController],
   providers: [WebhookEndpointsService],
-  exports: [WebhookEndpointsService],
 })
 export class WebhookEndpointsModule {}

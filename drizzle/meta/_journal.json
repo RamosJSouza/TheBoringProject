@@ -36,6 +36,20 @@
       "when": 1783809741788,
       "tag": "0004_robust_multiple_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1783812071484,
+      "tag": "0005_sloppy_human_torch",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1783817365307,
+      "tag": "0006_fluffy_norman_osborn",
+      "breakpoints": true
     }
   ]
 }

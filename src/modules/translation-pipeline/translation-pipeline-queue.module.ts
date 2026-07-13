@@ -9,6 +9,5 @@ import { ParserSchemaReadyListener } from './listeners/parser-schema-ready.liste
 @Module({
   imports: [TranslationPipelineModule, BullModule.registerQueue({ name: TRANSLATION_QUEUE })],
   providers: [TranslationPipelineProducer, TranslationPipelineProcessor, ParserSchemaReadyListener],
-  exports: [TranslationPipelineProducer],
 })
 export class TranslationPipelineQueueModule {}

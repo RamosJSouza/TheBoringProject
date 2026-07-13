@@ -19,6 +19,7 @@ describe('FORBIDDEN_CODE', () => {
     'new Function("return 1")',
     'require("fs")',
     'import("fs")',
+    "import fs from 'fs'",
     'process.env.SECRET',
     'child_process.exec("ls")',
     'fs.readFileSync("x")',

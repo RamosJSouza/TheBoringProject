@@ -1,9 +1,7 @@
 import * as Joi from 'joi';
 
 export const validationSchema = Joi.object({
-  NODE_ENV: Joi.string()
-    .valid('development', 'production', 'test')
-    .default('development'),
+  NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
 
   PORT: Joi.number().default(3000),
 
@@ -33,27 +31,25 @@ export const validationSchema = Joi.object({
     })
     .required(),
 
-  DB_SSL: Joi.string()
-    .when('NODE_ENV', {
-      is: 'production',
-      then: Joi.string().valid('true').required().messages({
-        'any.only': 'DB_SSL must be "true" when NODE_ENV=production',
-      }),
-      otherwise: Joi.string().valid('true', 'false').optional(),
+  DB_SSL: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string().valid('true').required().messages({
+      'any.only': 'DB_SSL must be "true" when NODE_ENV=production',
     }),
+    otherwise: Joi.string().valid('true', 'false').optional(),
+  }),
 
-  ALLOWED_ORIGINS: Joi.string()
-    .when('NODE_ENV', {
-      is: 'production',
-      then: Joi.string()
-        .pattern(/^https?:\/\/.+(,https?:\/\/.+)*$/)
-        .required()
-        .messages({
-          'any.required': 'ALLOWED_ORIGINS is required when NODE_ENV=production',
-          'string.pattern.base': 'ALLOWED_ORIGINS must be comma-separated URLs (e.g. https://admin.example.com)',
-        }),
-      otherwise: Joi.string().optional().allow(''),
-    }),
+  ALLOWED_ORIGINS: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string()
+      .pattern(/^https?:\/\/.+(,https?:\/\/.+)*$/)
+      .required()
+      .messages({
+        'any.required': 'ALLOWED_ORIGINS is required when NODE_ENV=production',
+        'string.pattern.base': 'ALLOWED_ORIGINS must be comma-separated URLs (e.g. https://admin.example.com)',
+      }),
+    otherwise: Joi.string().optional().allow(''),
+  }),
 
   REDIS_HOST: Joi.string().optional().default('localhost'),
   REDIS_PORT: Joi.number().optional().default(6379),
@@ -61,12 +57,11 @@ export const validationSchema = Joi.object({
   RBAC_CACHE_TTL: Joi.number().optional().default(300000),
   DISABLE_REDIS: Joi.string().valid('true', 'false').optional().default('true'),
 
-  APP_URL: Joi.string()
-    .when('NODE_ENV', {
-      is: 'production',
-      then: Joi.string().uri().required(),
-      otherwise: Joi.string().uri().optional().default('http://localhost:3000'),
-    }),
+  APP_URL: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string().uri().required(),
+    otherwise: Joi.string().uri().optional().default('http://localhost:3000'),
+  }),
 
   SMTP_HOST: Joi.string().when('NODE_ENV', {
     is: 'production',
@@ -91,6 +86,28 @@ export const validationSchema = Joi.object({
   EMAIL_VERIFICATION_TOKEN_TTL_SECONDS: Joi.number().optional().default(86400),
   PASSWORD_CHANGE_GRACE_PERIOD_HOURS: Joi.number().optional().default(24),
   FORGOT_PASSWORD_MIN_RESPONSE_MS: Joi.number().optional().default(250),
+
+  AWS_REGION: Joi.string().optional().allow(''),
+  AWS_ACCESS_KEY_ID: Joi.string().optional().allow(''),
+  AWS_SECRET_ACCESS_KEY: Joi.string().optional().allow(''),
+  S3_PARSER_BUCKET: Joi.string().optional().allow(''),
+  PARSER_MAX_FILE_SIZE_MB: Joi.number().optional().default(50),
+
+  AI_PROVIDER: Joi.string().valid('anthropic', 'openai').optional().default('anthropic'),
+  AI_MODEL: Joi.string().optional().default('claude-3-5-sonnet-20241022'),
+  AI_API_KEY: Joi.string().when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string().min(1).required().messages({ 'any.required': 'AI_API_KEY is required when NODE_ENV=production' }),
+    otherwise: Joi.string().optional().allow(''),
+  }),
+  AI_BASE_URL: Joi.string().uri().optional().allow(''),
+  AI_TEMPERATURE: Joi.number().min(0).max(2).optional().default(0),
+  AI_MAX_TOKENS: Joi.number().integer().min(256).optional().default(8192),
+  TRANSLATION_MAX_REPAIR_ATTEMPTS: Joi.number().integer().min(0).max(10).optional().default(3),
+
+  COMPUTE_NODE_URL: Joi.string().optional().default('127.0.0.1:50051'),
+  EXECUTION_TIMEOUT_MS: Joi.number().integer().min(10).max(1000).optional().default(100),
+  EXECUTION_MEMORY_MB: Joi.number().integer().min(4).max(64).optional().default(8),
 }).options({
   allowUnknown: true,
   stripUnknown: true,

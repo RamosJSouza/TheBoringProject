@@ -1,0 +1,21 @@
+{
+  "name": "execution-engine-quickjs-pocs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "poc1": "node --expose-gc poc1-dispose.mjs",
+    "poc2": "node poc2-timeout-oom.mjs",
+    "poc3": "node poc3-grpc/run.mjs",
+    "poc4": "node poc4-artifact.mjs",
+    "poc5": "node poc5-dag.mjs",
+    "poc6": "node poc6-concurrency.mjs",
+    "all": "node run-all.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.1",
+    "@grpc/proto-loader": "^0.8.0",
+    "quickjs-emscripten": "^0.31.0",
+    "typescript": "5.9.3"
+  }
+}

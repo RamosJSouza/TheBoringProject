@@ -8,6 +8,7 @@ import { ILlmClient, GenerateObjectOptions, LlmObjectResult } from '../ports/llm
 @Injectable()
 export class VercelAiLlmAdapter implements ILlmClient {
   private readonly logger = new Logger(VercelAiLlmAdapter.name);
+  private cachedModel: ReturnType<VercelAiLlmAdapter['createModel']> | undefined;
 
   constructor(private readonly config: ConfigService) {}
 
@@ -36,6 +37,13 @@ export class VercelAiLlmAdapter implements ILlmClient {
   }
 
   private resolveModel() {
+    if (!this.cachedModel) {
+      this.cachedModel = this.createModel();
+    }
+    return this.cachedModel;
+  }
+
+  private createModel() {
     const provider = this.config.get<'anthropic' | 'openai'>('ai.provider') ?? 'anthropic';
     const model = this.config.get<string>('ai.model') ?? 'claude-3-5-sonnet-20241022';
     const apiKey = this.config.get<string>('ai.apiKey') ?? '';

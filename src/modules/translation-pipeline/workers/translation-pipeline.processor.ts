@@ -1,5 +1,5 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { RequestContext } from '@/logger/request-context';
 import { TRANSLATION_QUEUE, TRANSLATE_APP_JOB } from '../translation-pipeline.constants';
@@ -10,7 +10,7 @@ import { TranslationPipelineService } from '../services/translation-pipeline.ser
 export class TranslationPipelineProcessor extends WorkerHost {
   private readonly logger = new Logger(TranslationPipelineProcessor.name);
 
-  constructor(@Inject(TranslationPipelineService) private readonly pipeline: TranslationPipelineService) {
+  constructor(private readonly pipeline: TranslationPipelineService) {
     super();
   }
 
@@ -26,7 +26,7 @@ export class TranslationPipelineProcessor extends WorkerHost {
       async () => {
         this.logger.log(`Translation job started for ${workspaceAppId}`);
         await job.updateProgress({ stage: 'translating', percent: 0 });
-        await this.pipeline.run(workspaceAppId, organizationId);
+        await this.pipeline.run(workspaceAppId, organizationId, correlationId);
         await job.updateProgress({ stage: 'completed', percent: 100 });
         this.logger.log(`Translation job completed for ${workspaceAppId}`);
       },
