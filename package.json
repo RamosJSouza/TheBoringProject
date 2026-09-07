@@ -132,7 +132,7 @@
     "fast-formula-parser": "^1.0.19",
     "helmet": "^8.3.0",
     "ioredis": "^5.11.1",
-    "joi": "^18.2.3",
+    "joi": "^18.2.8",
     "multer": "^2.2.0",
     "nestjs-pino": "^4.6.1",
     "nodemailer": "^9.0.3",
