@@ -148,7 +148,7 @@
     "rxjs": "7.8.2",
     "swagger-ui-express": "5.0.1",
     "typescript": "5.9.3",
-    "zod": "^4.4.3"
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.1",
